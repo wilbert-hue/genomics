@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useDashboardStore } from '@/lib/store'
+import type { FilterState } from '@/lib/types'
 import { GeographyMultiSelect } from './GeographyMultiSelect'
 import { BusinessTypeFilter } from './BusinessTypeFilter'
 import { YearRangeSlider } from './YearRangeSlider'
@@ -18,36 +19,43 @@ interface SelectedSegmentItem {
 export function EnhancedFilterPanel() {
   const { data, filters, updateFilters } = useDashboardStore()
   const [selectedSegmentType, setSelectedSegmentType] = useState<string>(
-    filters.segmentType || (data?.dimensions?.segments ? Object.keys(data.dimensions.segments)[0] : 'By Offering')
+    filters.segmentType || (data?.dimensions?.segments ? Object.keys(data.dimensions.segments)[0] : 'By Technology')
   )
   const [selectedSegments, setSelectedSegments] = useState<SelectedSegmentItem[]>([])
   const [currentSegmentSelection, setCurrentSegmentSelection] = useState<string>('')
   const [cascadePath, setCascadePath] = useState<string[]>([])
 
-  // Initialize selectedSegments from store filters when data loads
+  // Sync local segment UI when store filters change (e.g. quick filters)
   useEffect(() => {
-    if (data && filters.segments && filters.segments.length > 0 && filters.segmentType) {
-      // Convert store segments to SelectedSegmentItem format
-      // Deduplicate segments to prevent duplicate keys
+    if (!data || !filters.segmentType) return
+
+    const advanced = (filters as FilterState & { advancedSegments?: SelectedSegmentItem[] })
+      .advancedSegments
+
+    if (advanced && advanced.length > 0) {
+      setSelectedSegments(advanced)
+    } else if (filters.segments.length > 0) {
       const seen = new Set<string>()
       const segmentsFromStore: SelectedSegmentItem[] = []
-      
       filters.segments.forEach((segment) => {
         const id = `${filters.segmentType}::${segment}`
-        // Only add if we haven't seen this segment+type combination
         if (!seen.has(id)) {
           seen.add(id)
           segmentsFromStore.push({
             type: filters.segmentType,
-            segment: segment,
-            id: id
+            segment,
+            id,
           })
         }
       })
-      
       setSelectedSegments(segmentsFromStore)
+    } else {
+      setSelectedSegments([])
     }
-  }, [data, filters.segments, filters.segmentType])
+
+    setCascadePath([])
+    setCurrentSegmentSelection('')
+  }, [data, filters.segments, filters.segmentType, filters.advancedSegments])
 
   // Update when filters change
   useEffect(() => {

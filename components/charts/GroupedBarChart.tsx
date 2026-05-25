@@ -12,7 +12,7 @@ import {
   ResponsiveContainer
 } from 'recharts'
 import { CHART_THEME, getChartColor, CHART_COLORS } from '@/lib/chart-theme'
-import { filterData, prepareGroupedBarData, prepareIntelligentMultiLevelData, getUniqueGeographies, getUniqueSegments, getGeographyProportions } from '@/lib/data-processor'
+import { filterData, prepareGroupedBarData, prepareIntelligentMultiLevelData, shouldUseGroupedBarPreparation, getUniqueGeographies, getUniqueSegments, getGeographyProportions } from '@/lib/data-processor'
 import { useDashboardStore } from '@/lib/store'
 import type { DataRecord } from '@/lib/types'
 
@@ -39,7 +39,8 @@ export function GroupedBarChart({ title, height = 400 }: GroupedBarChartProps) {
     const segmentsFromSameType = advancedSegments.filter(
       (seg: any) => seg.type === filters.segmentType
     )
-    const hasUserSelectedSegments = segmentsFromSameType.length > 0
+    const hasUserSelectedSegments =
+      segmentsFromSameType.length > 0 || (filters.segments?.length ?? 0) > 0
 
     // Determine effective aggregation level for BOTH filtering and chart preparation
     // When user selects a parent segment (like "Parenteral"), we want to show its children
@@ -129,10 +130,15 @@ export function GroupedBarChart({ title, height = 400 }: GroupedBarChartProps) {
     const byRegionRecords = dataset.filter(r => r.segment_type === 'By Region')
     const geographyCountries = data.dimensions.geographies.countries
 
-    // Prepare chart data
-    // Use prepareGroupedBarData when we have an effective aggregation level (handles Level 2 aggregation)
-    // This ensures parent segments are shown instead of sub-segments when no segment is selected
-    const prepared = effectiveAggregationLevel !== null
+    // Stacked geography-mode (multi-segment) and segment-mode (multi-geo) need prepareGroupedBarData
+    // so data keys match Bar dataKey format (primary::secondary). prepareIntelligentMultiLevelData
+    // only outputs flat geography keys and leaves stacked bars empty.
+    const needsStackedBarPrep = shouldUseGroupedBarPreparation({
+      ...modifiedFilters,
+      aggregationLevel: effectiveAggregationLevel,
+    })
+
+    const prepared = needsStackedBarPrep
       ? prepareGroupedBarData(filtered, modifiedFilters, byRegionRecords, geographyCountries)
       : prepareIntelligentMultiLevelData(filtered, modifiedFilters, byRegionRecords, geographyCountries)
 
@@ -151,7 +157,7 @@ export function GroupedBarChart({ title, height = 400 }: GroupedBarChartProps) {
       effectiveAggregationLevel,
       hasUserSelectedSegments,
       advancedSegments: filters.advancedSegments,
-      usingFunction: effectiveAggregationLevel !== null ? 'prepareGroupedBarData' : 'prepareIntelligentMultiLevelData'
+      usingFunction: needsStackedBarPrep ? 'prepareGroupedBarData' : 'prepareIntelligentMultiLevelData'
     })
 
     // Check if prepared data uses stacked keys (contains "::")
@@ -192,51 +198,46 @@ export function GroupedBarChart({ title, height = 400 }: GroupedBarChartProps) {
       return Array.from(allKeys)
     }
 
-    if (isStacked) {
-      // For stacked bars, we need to identify primary and secondary dimensions
+    if (isStacked && hasStackedKeys) {
+      // Use prepared data keys so Bar dataKey matches actual values (fixes empty quick-filter charts)
+      series = extractSeriesFromPreparedData()
+      const primarySet = new Set<string>()
+      const secondarySet = new Set<string>()
+      series.forEach((key) => {
+        const [primary, secondary] = key.split('::')
+        if (primary && secondary) {
+          primarySet.add(primary)
+          secondarySet.add(secondary)
+        }
+      })
+      stackedSeries = {
+        primary: Array.from(primarySet),
+        secondary: Array.from(secondarySet),
+      }
+    } else if (isStacked) {
       if (filters.viewMode === 'segment-mode') {
-        // Primary: segments (bar groups), Secondary: geographies (stacks)
         const uniqueSegments = getUniqueSegments(filtered)
         const hasOnlyGlobalRecordsSeg = filtered.every(r => r.geography === 'Global')
-        // Use selected geographies when Global data is distributed to non-Global geographies
         const uniqueGeographies = (hasOnlyGlobalRecordsSeg && !filters.geographies.includes('Global'))
           ? filters.geographies.filter(g => g !== 'Global')
           : getUniqueGeographies(filtered)
 
-        stackedSeries = {
-          primary: uniqueSegments,
-          secondary: uniqueGeographies
-        }
-
-        // Create series for each segment::geography combination
+        stackedSeries = { primary: uniqueSegments, secondary: uniqueGeographies }
         series = []
         uniqueSegments.forEach(segment => {
-          uniqueGeographies.forEach(geo => {
-            series.push(`${segment}::${geo}`)
-          })
+          uniqueGeographies.forEach(geo => series.push(`${segment}::${geo}`))
         })
       } else if (filters.viewMode === 'geography-mode') {
-        // Primary: geographies (bar groups), Secondary: segments (stacks)
-        // Use selected geographies instead of record geographies when Global data is used as fallback
         const hasOnlyGlobalRecords = filtered.every(r => r.geography === 'Global')
-
-        // If user selected non-Global geographies but we only have Global records, use selected geographies
         const uniqueGeographies = (hasOnlyGlobalRecords && !filters.geographies.includes('Global'))
           ? filters.geographies
           : getUniqueGeographies(filtered)
         const uniqueSegments = getUniqueSegments(filtered)
 
-        stackedSeries = {
-          primary: uniqueGeographies,
-          secondary: uniqueSegments
-        }
-
-        // Create series for each geography::segment combination
+        stackedSeries = { primary: uniqueGeographies, secondary: uniqueSegments }
         series = []
         uniqueGeographies.forEach(geo => {
-          uniqueSegments.forEach(segment => {
-            series.push(`${geo}::${segment}`)
-          })
+          uniqueSegments.forEach(segment => series.push(`${geo}::${segment}`))
         })
       }
     } else {

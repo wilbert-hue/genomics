@@ -1,42 +1,27 @@
 export interface CustomerIntelligenceRow {
   sNo: number | string
   customerCompanyName: string
-  typeOfBusiness: string
-  primaryApplicationType: string
-  platformType: string
-  numberOfPropertiesManaged: string
-  numberOfBookingsProcessed: string
+  businessOverview: string
+  industryVertical: string
+  totalAnnualRevenue: string
+  customerSizeScale: string
   keyContactPerson: string
   designationRole: string
   emailAddress: string
   phoneWhatsappNumber: string
   linkedInProfile: string
   websiteUrl: string
-  annualOnlineBookingSoftwareBudget?: string
-  preferredBookingModel?: string
-  averageImplementationTimeline?: string
-  currentBookingSoftwareUsageDuration?: string
-  keyPurchaseDrivers?: string
-  levelOfRenderingAutomation?: string
-  percentageOfProjectsUsingCloudRendering?: string
-  useOfAiOrGenerativeRenderingTools?: string
-  renderingWorkflowOptimizationToolsAdoption?: string
-  remoteCollaborationCloudRenderingCapability?: string
-  plannedRenderingCapacityExpansion?: string
-  expectedNewRenderingProjects?: string
-  newApplicationAreasPlanned?: string
-  newStudioOfficeExpansionPlanned?: string
+  keyBuyingCriteria?: string
+  keyPainPoints?: string
+  upcomingTriggersAndInitiatives?: string
+  budgetOwnership?: string
+  procurementModel?: string
+  preferredEngagementType?: string
+  preferredSolutionType?: string
+  preferredDeploymentModel?: string
+  performanceExpectations?: string
   customerBenchmarkingSummary?: string
   additionalCommentsNotesByCmiTeam?: string
-  levelOfBookingAutomation?: string
-  percentageOfOnlineVsOfflineBookings?: string
-  useOfAiOrDynamicPricingTools?: string
-  integrationWithPaymentGatewaysPmsCrmOta?: string
-  mobileAppBookingCapability?: string
-  plannedExpansionOfBookingCapabilities?: string
-  expectedBookingVolumeGrowth?: string
-  newFeaturesPlanned?: string
-  customerSegmentsServed?: string
 }
 
 export interface CustomerIntelligenceProposition {
@@ -71,18 +56,17 @@ export interface TableColumn {
 
 export const CUSTOMER_INFO_COLUMNS: TableColumn[] = [
   { key: 'customerCompanyName', label: 'Customer Name/Company Name', headerClass: 'bg-[#FFF8DC]', minWidth: '180px' },
-  { key: 'typeOfBusiness', label: 'Type of Business', headerClass: 'bg-[#FFF8DC]', minWidth: '150px' },
-  { key: 'primaryApplicationType', label: 'Primary Application Type', headerClass: 'bg-[#FFF8DC]', minWidth: '170px' },
-  { key: 'platformType', label: 'Platform Type', headerClass: 'bg-[#FFF8DC]', minWidth: '130px' },
+  { key: 'businessOverview', label: 'Business Overview', headerClass: 'bg-[#FFF8DC]', minWidth: '160px' },
   {
-    key: 'numberOfPropertiesManaged',
-    label: 'Number of Properties/Hotels/Travel Services Managed',
+    key: 'industryVertical',
+    label: 'Industry Vertical (BFSI / Government / Telecom / Healthcare / Retail & E-commerce / Travel & Hospitality / Education / IT & ITES / Defense & Security / Manufacturing / Smart Cities / Crypto & FinTech / Others)',
     headerClass: 'bg-[#FFF8DC]',
     minWidth: '220px',
   },
+  { key: 'totalAnnualRevenue', label: 'Total Annual Revenue (US$ Million)', headerClass: 'bg-[#FFF8DC]', minWidth: '180px' },
   {
-    key: 'numberOfBookingsProcessed',
-    label: 'Number of Daily/Monthly Bookings Processed',
+    key: 'customerSizeScale',
+    label: 'Customer Size / Scale (Large Enterprise / SME / Government Authority / Multi-country Organization / Public Sector / Digital-first Enterprise)',
     headerClass: 'bg-[#FFF8DC]',
     minWidth: '220px',
   },
@@ -97,103 +81,79 @@ export const CONTACT_COLUMNS: TableColumn[] = [
   { key: 'websiteUrl', label: 'Website URL', headerClass: 'bg-[#B0E0E6]', minWidth: '130px', isLink: 'url' },
 ]
 
-export const PROCUREMENT_COLUMNS: TableColumn[] = [
+export const PROFESSIONAL_DRIVERS_COLUMNS: TableColumn[] = [
   {
-    key: 'annualOnlineBookingSoftwareBudget',
-    label: 'Annual Online Booking Software Budget (US$)',
+    key: 'keyBuyingCriteria',
+    label: 'Key Buying Criteria (Identity verification accuracy / Authentication reliability / Fraud prevention capability / Biometric accuracy / Regulatory compliance support / Interoperability with existing IAM systems / API integration capability / Scalability / User onboarding speed / MFA / Passwordless authentication / Data privacy / Cross-platform compatibility / Decentralized identity support / Blockchain integration / User experience / Real-time verification / Cloud-native architecture / Auditability & reporting)',
     headerClass: 'bg-[#B0E0E6]',
-    minWidth: '220px',
+    minWidth: '280px',
   },
   {
-    key: 'preferredBookingModel',
-    label: 'Preferred Booking Model (Cloud-Based / On-Premise / Hybrid)',
+    key: 'keyPainPoints',
+    label: 'Key Pain Points (Identity fraud & account takeover risks / Increasing cyberattacks & phishing incidents / Compliance complexity across regions / Legacy IAM infrastructure limitations / High implementation & integration costs / Poor user onboarding experience / Authentication latency / Data privacy concerns / Cross-border digital identity verification challenges / Biometric spoofing risks / Vendor lock-in concerns / Difficulty managing decentralized identities / Scalability challenges / Multi-device authentication complexity)',
     headerClass: 'bg-[#B0E0E6]',
-    minWidth: '260px',
+    minWidth: '280px',
   },
   {
-    key: 'averageImplementationTimeline',
-    label: 'Average Implementation Timeline (Weeks)',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '200px',
-  },
-  {
-    key: 'currentBookingSoftwareUsageDuration',
-    label: 'Current Booking Software & Usage Duration (Years)',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '240px',
-  },
-  {
-    key: 'keyPurchaseDrivers',
-    label: 'Key Purchase Drivers (Automation, Customer Experience, Mobile Booking, Channel Integration, AI Features)',
+    key: 'upcomingTriggersAndInitiatives',
+    label: 'Upcoming Triggers and Initiatives (Digital banking rollout / National digital identity initiatives / eKYC modernization / Zero Trust security implementation / Expansion of remote onboarding services / Cross-border digital commerce initiatives / Passwordless enterprise transition / Adoption of decentralized identity (DID) frameworks / Digital wallet integration / Smart city programs / Citizen identity digitization / AI-driven fraud prevention implementation / Mobile identity expansion / Workforce identity modernization / Cloud migration & IAM modernization)',
     headerClass: 'bg-[#B0E0E6]',
     minWidth: '280px',
   },
 ]
 
-export const DIGITAL_ADOPTION_P3_COLUMNS: TableColumn[] = [
+export const PURCHASING_BEHAVIOUR_COLUMNS: TableColumn[] = [
   {
-    key: 'levelOfBookingAutomation',
-    label: 'Level of Booking Automation (Manual / Semi-Automated / Fully Automated)',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '240px',
-  },
-  {
-    key: 'percentageOfOnlineVsOfflineBookings',
-    label: 'Percentage of Online vs Offline Bookings',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '200px',
-  },
-  {
-    key: 'useOfAiOrDynamicPricingTools',
-    label: 'Use of AI or Dynamic Pricing Tools (Yes or No)',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '220px',
-  },
-  {
-    key: 'integrationWithPaymentGatewaysPmsCrmOta',
-    label: 'Integration with Payment Gateways / PMS / CRM / OTA Platforms',
+    key: 'budgetOwnership',
+    label: 'Budget Ownership (CIO / CISO / Chief Digital Officer / Head of Identity & Access Management / Head of Digital Transformation / Head of Security / Head of Customer Onboarding / Head of Compliance / Head of IT Infrastructure / Procurement / Vendor Management)',
     headerClass: 'bg-[#B0E0E6]',
     minWidth: '260px',
   },
   {
-    key: 'mobileAppBookingCapability',
-    label: 'Mobile App Booking Capability (Yes or No)',
+    key: 'procurementModel',
+    label: 'Procurement Model (Direct procurement from vendors / System integrator-led procurement / Managed service provider engagement / Public tender / RFP-based procurement / Consortium procurement / Pilot-to-production procurement / Subscription-based SaaS procurement)',
     headerClass: 'bg-[#B0E0E6]',
-    minWidth: '200px',
+    minWidth: '260px',
+  },
+  {
+    key: 'preferredEngagementType',
+    label: 'Preferred Engagement Type (Pilot projects / Proof-of-concept deployment / Multi-year enterprise contracts / Subscription-based licensing / Managed identity services / Co-development partnerships / Government framework agreements / Consortium-based procurement)',
+    headerClass: 'bg-[#B0E0E6]',
+    minWidth: '260px',
   },
 ]
 
-export const FUTURE_DEMAND_P3_COLUMNS: TableColumn[] = [
+export const SOLUTION_REQUIREMENTS_COLUMNS: TableColumn[] = [
   {
-    key: 'plannedExpansionOfBookingCapabilities',
-    label: 'Planned Expansion of Booking Capabilities in Next 3 Years (%)',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '260px',
-  },
-  {
-    key: 'expectedBookingVolumeGrowth',
-    label: 'Expected Booking Volume Growth in Next 3 Years',
-    headerClass: 'bg-[#B0E0E6]',
-    minWidth: '220px',
-  },
-  {
-    key: 'newFeaturesPlanned',
-    label: 'New Features Planned (AI Chatbot, Dynamic Packaging, Loyalty Programs, Multi-Language Support)',
+    key: 'preferredSolutionType',
+    label: 'Preferred Solution Type (Biometric Digital Identity Platforms / Mobile ID Solutions / eKYC & Identity Verification Platforms / IAM & CIAM Platforms / Decentralized Identity (DID) Solutions / Blockchain Identity Solutions / National Digital ID Systems / Workforce Identity Platforms / Customer Identity Platforms / Fraud Detection & Risk Analytics Platforms)',
     headerClass: 'bg-[#B0E0E6]',
     minWidth: '280px',
   },
   {
-    key: 'customerSegmentsServed',
-    label: 'Customer Segments Served (Leisure, Corporate, Group Travel, Medical Tourism, etc.)',
+    key: 'preferredDeploymentModel',
+    label: 'Preferred Deployment Model (Cloud-based deployment / Hybrid deployment / On-premise deployment / Sovereign cloud deployment / Edge-based identity verification / Multi-cloud deployment / Government secure cloud deployment)',
     headerClass: 'bg-[#B0E0E6]',
     minWidth: '260px',
   },
+  {
+    key: 'performanceExpectations',
+    label: 'Performance Expectations (High authentication accuracy / Low verification latency / High system availability / Scalability for millions of users / Regulatory compliance readiness / Real-time fraud detection / Cross-border identity interoperability / High biometric matching accuracy / Secure API performance / Low false acceptance & rejection rates)',
+    headerClass: 'bg-[#B0E0E6]',
+    minWidth: '280px',
+  },
 ]
 
-export const CMI_INSIGHTS_P3_COLUMNS: TableColumn[] = [
+export const CMI_INSIGHTS_COLUMNS: TableColumn[] = [
+  {
+    key: 'customerBenchmarkingSummary',
+    label: 'Customer Benchmarking Summary (Potential Customers)',
+    headerClass: 'bg-[#B0E0E6]',
+    minWidth: '240px',
+  },
   {
     key: 'additionalCommentsNotesByCmiTeam',
-    label: 'Additional Comments/Notes by CMI Team',
+    label: 'Additional Comments/Notes By CMI team',
     headerClass: 'bg-[#B0E0E6]',
     minWidth: '220px',
   },
@@ -207,35 +167,35 @@ export type PropositionTableConfig = {
 export const PROPOSITION_TABLE_CONFIG: Record<'proposition1' | 'proposition2' | 'proposition3', PropositionTableConfig> = {
   proposition1: {
     groups: [
-      { label: 'Customer Information', colSpan: 6, headerClass: 'bg-[#E8C4A0]' },
+      { label: 'Customer Information', colSpan: 5, headerClass: 'bg-[#E8C4A0]' },
       { label: 'Contact Details', colSpan: 6, headerClass: 'bg-[#87CEEB]' },
     ],
     columns: [...CUSTOMER_INFO_COLUMNS, ...CONTACT_COLUMNS],
   },
   proposition2: {
     groups: [
-      { label: 'Customer Information', colSpan: 6, headerClass: 'bg-[#E8C4A0]' },
+      { label: 'Customer Information', colSpan: 5, headerClass: 'bg-[#E8C4A0]' },
       { label: 'Contact Details', colSpan: 6, headerClass: 'bg-[#87CEEB]' },
-      { label: 'Procurement & Purchase Metrics', colSpan: 5, headerClass: 'bg-[#87CEEB]' },
+      { label: 'Professional Drivers', colSpan: 3, headerClass: 'bg-[#87CEEB]' },
     ],
-    columns: [...CUSTOMER_INFO_COLUMNS, ...CONTACT_COLUMNS, ...PROCUREMENT_COLUMNS],
+    columns: [...CUSTOMER_INFO_COLUMNS, ...CONTACT_COLUMNS, ...PROFESSIONAL_DRIVERS_COLUMNS],
   },
   proposition3: {
     groups: [
-      { label: 'Customer Information', colSpan: 6, headerClass: 'bg-[#E8C4A0]' },
+      { label: 'Customer Information', colSpan: 5, headerClass: 'bg-[#E8C4A0]' },
       { label: 'Contact Details', colSpan: 6, headerClass: 'bg-[#87CEEB]' },
-      { label: 'Procurement & Purchase Metrics', colSpan: 5, headerClass: 'bg-[#87CEEB]' },
-      { label: 'Digital & Technology Adoption Metrics', colSpan: 5, headerClass: 'bg-[#87CEEB]' },
-      { label: 'Future Demand & Expansion Metrics', colSpan: 4, headerClass: 'bg-[#87CEEB]' },
-      { label: 'CMI Insights', colSpan: 1, headerClass: 'bg-[#87CEEB]' },
+      { label: 'Professional Drivers', colSpan: 3, headerClass: 'bg-[#87CEEB]' },
+      { label: 'Purchasing Behaviour Metrics', colSpan: 3, headerClass: 'bg-[#87CEEB]' },
+      { label: 'Solution Requirements', colSpan: 3, headerClass: 'bg-[#87CEEB]' },
+      { label: 'CMI Insights', colSpan: 2, headerClass: 'bg-[#87CEEB]' },
     ],
     columns: [
       ...CUSTOMER_INFO_COLUMNS,
       ...CONTACT_COLUMNS,
-      ...PROCUREMENT_COLUMNS,
-      ...DIGITAL_ADOPTION_P3_COLUMNS,
-      ...FUTURE_DEMAND_P3_COLUMNS,
-      ...CMI_INSIGHTS_P3_COLUMNS,
+      ...PROFESSIONAL_DRIVERS_COLUMNS,
+      ...PURCHASING_BEHAVIOUR_COLUMNS,
+      ...SOLUTION_REQUIREMENTS_COLUMNS,
+      ...CMI_INSIGHTS_COLUMNS,
     ],
   },
 }

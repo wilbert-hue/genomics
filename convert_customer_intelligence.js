@@ -3,16 +3,15 @@ const path = require('path');
 const XLSX = require('xlsx');
 
 const EXCEL_FILE =
-  'Sample Framework_Customer Database_Central Africa Online Booking System Market.xlsx';
+  'Sample Framework_Customer Database_Global Digital ID Market.xlsx';
 const OUTPUT_FILE = path.join(__dirname, 'public', 'data', 'customer-intelligence.json');
 
 const PROP1_COLS = [
   'customerCompanyName',
-  'typeOfBusiness',
-  'primaryApplicationType',
-  'platformType',
-  'numberOfPropertiesManaged',
-  'numberOfBookingsProcessed',
+  'businessOverview',
+  'industryVertical',
+  'totalAnnualRevenue',
+  'customerSizeScale',
   'keyContactPerson',
   'designationRole',
   'emailAddress',
@@ -22,28 +21,20 @@ const PROP1_COLS = [
 ];
 
 const PROP2_EXTRA = [
-  'annualOnlineBookingSoftwareBudget',
-  'preferredBookingModel',
-  'averageImplementationTimeline',
-  'currentBookingSoftwareUsageDuration',
-  'keyPurchaseDrivers',
+  'keyBuyingCriteria',
+  'keyPainPoints',
+  'upcomingTriggersAndInitiatives',
 ];
 
 const PROP3_EXTRA = [
-  'annualOnlineBookingSoftwareBudget',
-  'preferredBookingModel',
-  'averageImplementationTimeline',
-  'currentBookingSoftwareUsageDuration',
-  'keyPurchaseDrivers',
-  'levelOfBookingAutomation',
-  'percentageOfOnlineVsOfflineBookings',
-  'useOfAiOrDynamicPricingTools',
-  'integrationWithPaymentGatewaysPmsCrmOta',
-  'mobileAppBookingCapability',
-  'plannedExpansionOfBookingCapabilities',
-  'expectedBookingVolumeGrowth',
-  'newFeaturesPlanned',
-  'customerSegmentsServed',
+  ...PROP2_EXTRA,
+  'budgetOwnership',
+  'procurementModel',
+  'preferredEngagementType',
+  'preferredSolutionType',
+  'preferredDeploymentModel',
+  'performanceExpectations',
+  'customerBenchmarkingSummary',
   'additionalCommentsNotesByCmiTeam',
 ];
 
@@ -72,13 +63,13 @@ function main() {
   const wb = XLSX.readFile(EXCEL_FILE);
 
   const output = {
-    marketTitle: 'Central Africa Online Booking System Market - Customer Database',
+    marketTitle: 'Global Digital ID Market - Customer Database',
     subtitle: 'Verified directory and insight on customers',
     entityNote: '',
     proposition1: {
       id: 'proposition-1',
-      label: 'Proposition 1 - Standard',
-      ...parseSheet(wb, 'Proposition 1 - Standard'),
+      label: 'Proposition 1 - Basic',
+      ...parseSheet(wb, 'Proposition 1 - Basic'),
     },
     proposition2: {
       id: 'proposition-2',

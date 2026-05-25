@@ -31,6 +31,7 @@ interface DashboardStore {
   setData: (data: ComparisonData) => void
   clearData: () => void // Clear all data and reset store for new market data
   updateFilters: (filters: Partial<FilterState>) => void
+  applyFilterPreset: (preset: Partial<FilterState>) => void
   updateOpportunityFilters: (filters: Partial<FilterState>) => void
   setLoading: (loading: boolean) => void
   setError: (error: string | null) => void
@@ -248,6 +249,47 @@ export const useDashboardStore = create<DashboardStore>((set, get) => ({
     }
   },
   
+  applyFilterPreset: (preset) => {
+    set((state) => {
+      const segmentType =
+        preset.segmentType || state.filters.segmentType || getDefaultFilters(state.data).segmentType
+      const geographies = preset.geographies ?? []
+      const segments = preset.segments ?? []
+      const advancedSegments =
+        preset.advancedSegments ??
+        segments.map((segment) => ({
+          type: segmentType,
+          segment,
+          id: `${segmentType}::${segment}`,
+        }))
+
+      const nextFilters: FilterState = {
+        ...state.filters,
+        viewMode: preset.viewMode ?? state.filters.viewMode,
+        geographies,
+        segments,
+        segmentType,
+        yearRange: preset.yearRange ?? state.filters.yearRange,
+        dataType: preset.dataType ?? state.filters.dataType,
+        businessType: preset.businessType,
+        aggregationLevel:
+          preset.aggregationLevel !== undefined ? preset.aggregationLevel : null,
+        advancedSegments,
+        showLevel1Totals: preset.showLevel1Totals ?? false,
+      }
+
+      const geographyFiltersBySegmentType = { ...state.geographyFiltersBySegmentType }
+      if (segmentType) {
+        geographyFiltersBySegmentType[segmentType] = [...geographies]
+      }
+
+      return {
+        filters: nextFilters,
+        geographyFiltersBySegmentType,
+      }
+    })
+  },
+
   updateFilters: (newFilters) => {
     console.log('🔧 Store: updateFilters called with:', newFilters)
     set((state) => {

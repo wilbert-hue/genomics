@@ -1473,9 +1473,9 @@ export async function processJsonDataAsync(
     
     // Build metadata
     const metadata: Metadata = {
-      market_name: 'Central Africa Online Booking Software Market',
+      market_name: 'Digital ID Market',
       market_type: 'Market Analysis',
-      industry: 'Travel & Hospitality Technology',
+      industry: 'Identity & Access Management',
       years: allYears,
       start_year: startYear,
       base_year: baseYear,

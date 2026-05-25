@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Zap, TrendingUp, Globe, Target, BarChart3, Save, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { useDashboardStore } from '@/lib/store'
 import { FilterState } from '@/lib/types'
-import { 
-  createTopMarketFilters, 
-  createGrowthLeadersFilters, 
-  createEmergingMarketsFilters 
+import {
+  createTopMarketFilters,
+  createGrowthLeadersFilters,
+  createEmergingMarketsFilters,
+  createFullComparisonFilters,
 } from '@/lib/preset-utils'
 
 interface FilterPreset {
@@ -23,11 +24,12 @@ interface FilterPreset {
 // This array is just for the structure, actual filters are computed based on data
 
 export function FilterPresets() {
-  const { filters, updateFilters, data } = useDashboardStore()
+  const { filters, applyFilterPreset, data } = useDashboardStore()
   const [customPresets, setCustomPresets] = useState<FilterPreset[]>([])
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [presetName, setPresetName] = useState('')
   const [isExpanded, setIsExpanded] = useState(true)
+  const [activePresetId, setActivePresetId] = useState<string | null>(null)
 
   // Dynamically compute default presets based on actual data
   const defaultPresets = useMemo<FilterPreset[]>(() => {
@@ -35,63 +37,44 @@ export function FilterPresets() {
     const topMarketFilters = createTopMarketFilters(data)
     const growthLeadersFilters = createGrowthLeadersFilters(data)
     const emergingMarketsFilters = createEmergingMarketsFilters(data)
+    const fullComparisonFilters = createFullComparisonFilters(data)
 
     return [
-  {
-    id: 'top-markets',
-    name: 'Top Markets',
-        description: 'Primary geography with all sub-segments by 2023 market size',
-    icon: <Globe className="h-4 w-4" />,
-        filters: topMarketFilters
-  },
+      {
+        id: 'top-markets',
+        name: 'Top Markets',
+        description: 'Top 3 regions by market size with all By Technology segments',
+        icon: <Globe className="h-4 w-4" />,
+        filters: topMarketFilters,
+      },
       {
         id: 'growth-leaders',
         name: 'Growth Leaders',
-        description: 'Primary geography with highest CAGR sub-segments',
+        description: 'Top 2 regions by CAGR with all By Technology segments',
         icon: <TrendingUp className="h-4 w-4" />,
-        filters: growthLeadersFilters
+        filters: growthLeadersFilters,
       },
       {
         id: 'emerging-markets',
         name: 'Emerging Markets',
-        description: 'Fastest-growing sub-segments by CAGR',
+        description: 'Top 5 countries by CAGR with all By Technology segments',
         icon: <Target className="h-4 w-4" />,
-        filters: emergingMarketsFilters
+        filters: emergingMarketsFilters,
       },
-  {
-    id: 'full-comparison',
-    name: 'Full Comparison',
-    description: 'All segments matrix view for UK market',
-    icon: <BarChart3 className="h-4 w-4" />,
-    filters: {
-      viewMode: 'matrix',
-      yearRange: [2023, 2027],
-      dataType: 'value',
-    }
-  },
-]
+      {
+        id: 'full-comparison',
+        name: 'Full Comparison',
+        description: 'Global matrix view across segment types',
+        icon: <BarChart3 className="h-4 w-4" />,
+        filters: fullComparisonFilters,
+      },
+    ]
   }, [data])
 
   const applyPreset = (preset: FilterPreset) => {
-    // Merge preset filters with current filters
-    const newFilters: Partial<FilterState> = { ...preset.filters }
-
-    // Clear advancedSegments to prevent stale selections from interfering
-    // Presets use the segments array, not advancedSegments
-    ;(newFilters as any).advancedSegments = []
-
-    // If preset doesn't specify certain filters, keep current ones
-    if (!newFilters.geographies && filters.geographies.length > 0) {
-      newFilters.geographies = filters.geographies
-    }
-    if (!newFilters.segments && filters.segments.length > 0) {
-      newFilters.segments = filters.segments
-    }
-    if (!newFilters.segmentType && filters.segmentType) {
-      newFilters.segmentType = filters.segmentType
-    }
-
-    updateFilters(newFilters as FilterState)
+    if (!data) return
+    applyFilterPreset(preset.filters)
+    setActivePresetId(preset.id)
   }
 
   const saveCurrentAsPreset = () => {
@@ -128,8 +111,7 @@ export function FilterPresets() {
     localStorage.setItem('marketAnalysisPresets', JSON.stringify(updated))
   }
 
-  // Load custom presets from localStorage on mount
-  useState(() => {
+  useEffect(() => {
     const saved = localStorage.getItem('marketAnalysisPresets')
     if (saved) {
       try {
@@ -138,7 +120,7 @@ export function FilterPresets() {
         console.error('Error loading custom presets:', e)
       }
     }
-  })
+  }, [])
 
   if (!data) return null
 
@@ -189,7 +171,11 @@ export function FilterPresets() {
           {allPresets.map((preset) => (
           <button
             key={preset.id}
-            className="group relative flex items-center gap-2 p-2 rounded text-left hover:bg-blue-50 transition-colors"
+            className={`group relative flex items-center gap-2 p-2 rounded text-left transition-colors ${
+              activePresetId === preset.id
+                ? 'bg-blue-100 ring-1 ring-blue-400'
+                : 'hover:bg-blue-50'
+            }`}
             onClick={() => applyPreset(preset)}
             title={preset.description}
           >
